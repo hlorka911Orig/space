@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+
+    <!-- ВАЖНО ДЛЯ ТЕЛЕФОНОВ -->
+    <meta
+        name="viewport"
+        content="width=device-width,
+                 initial-scale=1.0,
+                 maximum-scale=1.0,
+                 user-scalable=no"
+    >
+
+    <title>Космический Симулятор PRO v3.7</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- =========================
+         ОСНОВНАЯ ПАНЕЛЬ
+    ========================== -->
+
+    <div class="panel">
+
+        <div class="panel-header">
+
+            <h2>🌌 Симулятор PRO v3.7</h2>
+
+            <button
+                class="toggle-btn"
+                onclick="togglePanel()"
+            >
+                ⚙️
+            </button>
+
+        </div>
+
+        <div id="settingsContent">
+
+            <!-- TIME -->
+
+            <div class="time-display">
+                ⏱️ Время:
+                <span id="time-text">0д 0ч</span>
+            </div>
+
+            <!-- TIME WARP -->
+
+            <label>
+                Скорость времени
+                (<span id="warp-val">1.0</span>x)
+            </label>
+
+            <input
+                type="range"
+                id="timeWarp"
+                min="0.1"
+                max="100"
+                step="0.2"
+                value="1"
+                oninput="changeTimeWarp(this.value)"
+            >
+
+            <!-- SOUND -->
+
+            <label>Громкость музыки</label>
+
+            <input
+                type="range"
+                id="musicVolume"
+                min="0"
+                max="100"
+                value="50"
+                oninput="SoundEngine.setMusicVolume(this.value)"
+            >
+
+            <label>Громкость эффектов</label>
+
+            <input
+                type="range"
+                id="effectsVolume"
+                min="0"
+                max="100"
+                value="70"
+                oninput="SoundEngine.setEffectsVolume(this.value)"
+            >
+
+            <!-- TOOLS -->
+
+            <label>Инструмент создания</label>
+
+            <div class="tool-grid">
+
+                <button
+                    class="tool-btn active"
+                    id="btn-star"
+                    onclick="setTool('star')"
+                >
+                    ☀️ Звезда
+                </button>
+
+                <button
+                    class="tool-btn"
+                    id="btn-planet"
+                    onclick="setTool('planet')"
+                >
+                    🪐 Планета
+                </button>
+
+                <button
+                    class="tool-btn"
+                    id="btn-blackhole"
+                    onclick="setTool('blackhole')"
+                >
+                    🕳️ Дыра
+                </button>
+
+                <button
+                    class="tool-btn"
+                    id="btn-meteor"
+                    onclick="setTool('meteor')"
+                >
+                    ☄️ Метеор
+                </button>
+
+            </div>
+
+            <!-- HINT -->
+
+            <div id="hint-text" class="hint">
+                Кликните, чтобы разместить неподвижное светило
+            </div>
+
+            <!-- SETTINGS -->
+
+            <label>Название (Уникальное)</label>
+
+            <input
+                type="text"
+                id="name"
+                value="Солнце"
+            >
+
+            <label>Размер (Радиус)</label>
+
+            <input
+                type="range"
+                id="size"
+                min="3"
+                max="60"
+                value="30"
+            >
+
+            <label>Масса</label>
+
+            <input
+                type="range"
+                id="mass"
+                min="1"
+                max="10000"
+                value="5000"
+            >
+
+            <label>Цвет</label>
+
+            <input
+                type="color"
+                id="color"
+                value="#ffcc00"
+            >
+
+            <label class="checkbox-label">
+
+                <input
+                    type="checkbox"
+                    id="fixed"
+                    checked
+                >
+
+                Зафиксировать на месте
+
+            </label>
+
+            <!-- ACTION BUTTONS -->
+
+            <button
+                class="action-btn"
+                id="pauseBtn"
+                onclick="togglePause()"
+            >
+                ⏸ Пауза
+            </button>
+
+            <button
+                class="action-btn primary"
+                onclick="generateSolarSystem()"
+            >
+                🌌 Готовая система
+            </button>
+
+            <button
+                class="action-btn danger"
+                onclick="clearSpace()"
+            >
+                🗑 Очистить всё
+            </button>
+
+            <!-- GUIDE -->
+
+            <div class="controls-guide">
+
+                <p>
+                    <strong>ПК:</strong>
+                    ЛКМ — запуск объектов,
+                    ПКМ/колёсико — движение камеры,
+                    колесо мыши — приближение.
+                </p>
+
+                <p>
+                    <strong>Телефон:</strong>
+                    Используйте верхнюю панель режимов:
+                    установка, камера и zoom.
+                </p>
+
+                <p>
+                    <strong>Звук:</strong>
+                    Музыка включится после первого взаимодействия.
+                </p>
+
+                <p>
+                    <strong>Музыка:</strong>
+                    zvukipro.com
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- =========================
+         MOBILE CONTROLS
+    ========================== -->
+
+    <div id="mobileUI" class="mobile-ui hidden">
+
+        <div class="mobile-toolbar">
+
+            <button
+                class="mobile-mode active"
+                data-mode="spawn"
+            >
+                🌍 Установка
+            </button>
+
+            <button
+                class="mobile-mode"
+                data-mode="move"
+            >
+                ✋ Камера
+            </button>
+
+            <button
+                class="mobile-mode"
+                data-mode="zoom"
+            >
+                🔍 Zoom
+            </button>
+
+        </div>
+
+        <!-- MOBILE ZOOM -->
+
+        <div id="zoomBox"
+             class="zoom-box hidden">
+
+            <input
+                type="range"
+                id="mobileZoom"
+                min="0.1"
+                max="5"
+                step="0.01"
+                value="1"
+            >
+
+        </div>
+
+    </div>
+
+    <!-- =========================
+         CANVAS
+    ========================== -->
+
+    <canvas id="canvas"></canvas>
+
+    <!-- =========================
+         SCRIPTS
+    ========================== -->
+
+    <script src="sound.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>
